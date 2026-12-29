@@ -1,0 +1,526 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phone Market</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background-color:#10121a;
+ background-image:
+ radial-gradient(ellipse at 20% 10%,#172c49 0%,transparent 45%),
+ radial-gradient(ellipse at 90% 80%,#17233d 0%,transparent 45%),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='150'%3E%3Ctext x='15' y='75' transform='rotate(-25 120 75)' fill='%2355aaff' fill-opacity='.10' font-size='17' font-family='Arial' font-weight='bold' letter-spacing='2'%3EPHONE MARKET%3C/text%3E%3C/svg%3E");
+ background-attachment:fixed;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px 16px;
+ background:rgba(25,29,43,.94);
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:12px;
+ border-bottom:1px solid #283c59;
+}
+.logo{font-size:25px;font-weight:bold;color:#55aaff}
+header p{color:#aaa;margin-bottom:0}
+main{padding:18px;max-width:1100px;margin:auto}
+h2{margin-top:10px}
+input{
+ width:100%;padding:14px;border-radius:12px;
+ border:1px solid #333;background:#202536;
+ color:white;font-size:16px;margin:10px 0
+}
+button{
+ border:0;border-radius:10px;padding:11px 15px;
+ background:#2788ef;color:white;font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.45;cursor:not-allowed}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{background:#252c40}
+.filters button.active{background:#2788ef}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.product{
+ background:rgba(27,32,48,.94);
+ border:1px solid #29354b;
+ border-radius:15px;padding:12px
+}
+.photo{
+ height:115px;background:#252d40;border-radius:10px;
+ display:flex;align-items:center;justify-content:center;font-size:55px
+}
+.product h3{font-size:15px;margin-bottom:7px}
+.price{font-size:18px;font-weight:bold;color:#55aaff}
+.product button{width:100%;margin-top:10px}
+.cart,.account{
+ background:rgba(27,32,48,.96);
+ border:1px solid #29354b;
+ border-radius:14px;padding:16px;margin-top:22px
+}
+.cart p{color:#bbb}
+footer{text-align:center;padding:25px;color:#777}
+.hidden{display:none!important}
+.message{
+ padding:10px;border-radius:9px;background:#252c40;
+ color:#ddd;margin-top:10px;overflow-wrap:anywhere
+}
+.secondary{background:#343c50;margin-top:8px}
+.danger{background:#a93636}
+@media(max-width:420px){
+ .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div>
+  <div class="logo">📱 PHONE MARKET</div>
+  <p>Твій магазин смартфонів</p>
+ </div>
+ <button onclick="openAccount()">Мій кабінет</button>
+</header>
+
+<main>
+
+<section id="shop">
+ <h2>Знайди свій смартфон</h2>
+ <input id="search" placeholder="🔍 Пошук телефону..." oninput="render()">
+
+ <div class="filters">
+  <button class="active" onclick="filter('Усі',this)">Усі</button>
+  <button onclick="filter('Samsung',this)">Samsung</button>
+  <button onclick="filter('Apple',this)">Apple</button>
+  <button onclick="filter('Xiaomi',this)">Xiaomi</button>
+ </div>
+
+ <h2>🔥 Каталог телефонів</h2>
+ <div class="grid" id="products"></div>
+
+ <div class="cart">
+  <h2>🛒 Кошик</h2>
+  <div id="cartItems">Кошик порожній</div>
+  <h3 id="total">Разом: 0 грн</h3>
+  <button onclick="order()">Оформити замовлення</button>
+ </div>
+</section>
+
+<section id="account" class="account hidden">
+ <h2>👤 Мій кабінет</h2>
+
+ <div id="loginForm">
+  <p>Вхід в обліковий запис</p>
+  <input id="email" type="email" placeholder="Електронна пошта">
+  <input id="password" type="password" placeholder="Пароль">
+  <button onclick="login()">Увійти</button>
+  <button class="secondary" id="resetButton" onclick="requestPasswordReset()">Забув пароль</button>
+  <div id="loginMessage" class="message hidden"></div>
+  <div id="mailLimit" class="message"></div>
+ </div>
+
+ <div id="resetForm" class="hidden">
+  <h2>🔐 Новий пароль</h2>
+  <p>Введи новий пароль двічі.</p>
+  <input id="newPassword" type="password" placeholder="Новий пароль">
+  <input id="confirmPassword" type="password" placeholder="Повтори новий пароль">
+  <button onclick="saveNewPassword()">Зберегти пароль</button>
+  <div id="resetMessage" class="message hidden"></div>
+ </div>
+
+ <div id="adminPanel" class="hidden">
+  <h2>⚙️ Панель адміністратора</h2>
+  <p id="adminEmail"></p>
+  <p>Вхід адміністратора успішний.</p>
+  <p>Тут буде управління товарами, фотографіями, цінами та замовленнями.</p>
+  <button class="danger" onclick="logout()">Вийти</button>
+ </div>
+
+ <div id="userPanel" class="hidden">
+  <h2>Мій профіль</h2>
+  <p>Ти увійшов у свій обліковий запис.</p>
+  <button class="danger" onclick="logout()">Вийти</button>
+ </div>
+
+ <button class="secondary" onclick="closeAccount()">Назад до магазину</button>
+</section>
+
+</main>
+
+<footer>© 2026 Phone Market. Усі права захищені.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL="https://isbtrfifvmgvrtzqamce.supabase.co";
+const SUPABASE_KEY="sb_publishable_Hjt7rfo6OTlk_ug-CwVNRw_7aA7KNct";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {
+  auth:{
+   autoRefreshToken:true,
+   persistSession:true,
+   detectSessionInUrl:true
+  }
+ }
+);
+
+// КАТАЛОГ
+const phones=[
+ {name:"Apple MacBook Pro 13 (2020) M1",brand:"Apple",price:18000,icon:"💻"},
+ {name:"Samsung Galaxy S22 Ultra",brand:"Samsung",price:14500,icon:"📱"},
+ {name:"Samsung Galaxy S23",brand:"Samsung",price:17000,icon:"📱"},
+ {name:"iPhone 13 Pro",brand:"Apple",price:18000,icon:"📱"},
+ {name:"iPhone 14",brand:"Apple",price:19000,icon:"📱"},
+ {name:"Xiaomi 13T",brand:"Xiaomi",price:12500,icon:"📱"},
+ {name:"Redmi Note 13 Pro",brand:"Xiaomi",price:9000,icon:"📱"}
+];
+
+let category="Усі";
+let cart=[];
+let recoveryMode=false;
+
+// КАТЕГОРІЇ ТА ПОШУК
+function filter(name,btn){
+ category=name;
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=phones.filter(p=>
+  (category==="Усі"||p.brand===category)&&
+  p.name.toLowerCase().includes(q)
+ );
+
+ document.getElementById("products").innerHTML=list.map(p=>`
+  <div class="product">
+   <div class="photo">${p.icon}</div>
+   <h3>${p.name}</h3>
+   <div class="price">${p.price.toLocaleString("uk-UA")} грн</div>
+   <button onclick="add(${phones.indexOf(p)})">У кошик</button>
+  </div>
+ `).join("")||"<p>Нічого не знайдено</p>";
+}
+
+// КОШИК
+function add(index){
+ cart.push(phones[index]);
+ updateCart();
+}
+
+function updateCart(){
+ document.getElementById("cartItems").innerHTML=cart.length?
+  cart.map((p,i)=>`
+   <p>${p.name} — ${p.price.toLocaleString("uk-UA")} грн
+   <button onclick="removeItem(${i})">✕</button></p>
+  `).join(""):"Кошик порожній";
+
+ document.getElementById("total").textContent=
+  "Разом: "+cart.reduce((s,p)=>s+p.price,0).toLocaleString("uk-UA")+" грн";
+}
+
+function removeItem(i){
+ cart.splice(i,1);
+ updateCart();
+}
+
+function order(){
+ if(!cart.length){
+  alert("Спочатку додай телефон у кошик!");
+  return;
+ }
+
+ const message="Замовлення Phone Market:\n"+
+  cart.map(p=>p.name+" — "+p.price+" грн").join("\n")+
+  "\nРазом: "+cart.reduce((s,p)=>s+p.price,0)+" грн";
+
+ if(navigator.share){
+  navigator.share({title:"Phone Market",text:message}).catch(()=>{});
+ }else{
+  alert(message);
+ }
+}
+
+// КАБІНЕТ
+function openAccount(){
+ document.getElementById("account").classList.remove("hidden");
+ document.getElementById("shop").classList.add("hidden");
+ updateMailLimit();
+}
+
+function closeAccount(){
+ document.getElementById("account").classList.add("hidden");
+ document.getElementById("shop").classList.remove("hidden");
+}
+
+function showMessage(id,text){
+ const el=document.getElementById(id);
+ el.textContent=text;
+ el.classList.remove("hidden");
+}
+
+function hidePanels(){
+ ["loginForm","resetForm","adminPanel","userPanel"].forEach(id=>{
+  document.getElementById(id).classList.add("hidden");
+ });
+}
+
+function showLogin(){
+ hidePanels();
+ document.getElementById("loginForm").classList.remove("hidden");
+ updateMailLimit();
+}
+
+function showReset(){
+ recoveryMode=true;
+ hidePanels();
+ document.getElementById("resetForm").classList.remove("hidden");
+ openAccount();
+}
+
+// ЛИМИТ ОТПРАВКИ ПИСЕМ
+// 10 попыток за сутки и 60 секунд между попытками.
+// Ограничение действует в этом браузере на этом устройстве.
+const MAIL_LIMIT=10;
+const MAIL_COOLDOWN=60*1000;
+const MAIL_STORAGE_KEY="phone_market_mail_limit_v1";
+
+function getMailData(){
+ const today=new Date().toLocaleDateString("en-CA");
+ let data;
+
+ try{
+  data=JSON.parse(localStorage.getItem(MAIL_STORAGE_KEY));
+ }catch(e){
+  data=null;
+ }
+
+ if(!data||data.date!==today){
+  data={date:today,count:0,last:0};
+ }
+
+ return data;
+}
+
+function saveMailData(data){
+ localStorage.setItem(MAIL_STORAGE_KEY,JSON.stringify(data));
+}
+
+function updateMailLimit(){
+ const data=getMailData();
+ const remaining=Math.max(0,MAIL_LIMIT-data.count);
+ const wait=Math.max(0,MAIL_COOLDOWN-(Date.now()-data.last));
+ const button=document.getElementById("resetButton");
+ const label=document.getElementById("mailLimit");
+
+ if(!button||!label)return;
+
+ button.disabled=remaining===0||wait>0;
+
+ let text="Залишилося спроб надсилання сьогодні: "+remaining+" із "+MAIL_LIMIT+".";
+
+ if(wait>0){
+  text+=" Наступна спроба через "+Math.ceil(wait/1000)+" сек.";
+ }
+
+ if(remaining===0){
+  text+=" Денний ліміт вичерпано. Спробуй завтра.";
+ }
+
+ label.textContent=text;
+}
+
+async function requestPasswordReset(){
+ const email=document.getElementById("email").value.trim();
+
+ if(!email){
+  showMessage("loginMessage","Спочатку введи свою електронну пошту.");
+  return;
+ }
+
+ let data=getMailData();
+
+ if(data.count>=MAIL_LIMIT){
+  updateMailLimit();
+  showMessage("loginMessage","Ти використав усі 10 спроб на сьогодні.");
+  return;
+ }
+
+ const wait=MAIL_COOLDOWN-(Date.now()-data.last);
+
+ if(wait>0){
+  showMessage("loginMessage","Зачекай ще "+Math.ceil(wait/1000)+" секунд.");
+  updateMailLimit();
+  return;
+ }
+
+ // Рахуємо спробу до запиту, щоб не можна було
+ // багаторазово натискати кнопку при помилках.
+ data.count++;
+ data.last=Date.now();
+ saveMailData(data);
+ updateMailLimit();
+
+ const button=document.getElementById("resetButton");
+ button.disabled=true;
+
+ showMessage("loginMessage","Надсилаємо лист...");
+
+ const redirectTo=window.location.origin+window.location.pathname;
+
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+   redirectTo:redirectTo
+  });
+
+  if(error){
+   showMessage("loginMessage","Помилка надсилання: "+error.message);
+  }else{
+   showMessage("loginMessage","Лист для відновлення надіслано! Перевір пошту та папку «Спам».");
+  }
+ }catch(e){
+  showMessage("loginMessage","Помилка: "+e.message);
+ }finally{
+  updateMailLimit();
+ }
+}
+
+// ВХІД
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+
+ if(!email||!password){
+  showMessage("loginMessage","Введи пошту та пароль.");
+  return;
+ }
+
+ showMessage("loginMessage","Перевіряємо дані...");
+
+ const {error}=await db.auth.signInWithPassword({email,password});
+
+ if(error){
+  showMessage("loginMessage","Помилка входу: "+error.message);
+ }
+}
+
+// ЗМІНА ПАРОЛЯ
+async function saveNewPassword(){
+ const password=document.getElementById("newPassword").value;
+ const confirm=document.getElementById("confirmPassword").value;
+
+ if(password.length<6){
+  showMessage("resetMessage","Пароль має містити щонайменше 6 символів.");
+  return;
+ }
+
+ if(password!==confirm){
+  showMessage("resetMessage","Паролі не збігаються.");
+  return;
+ }
+
+ const {error}=await db.auth.updateUser({password:password});
+
+ if(error){
+  showMessage("resetMessage","Помилка: "+error.message);
+  return;
+ }
+
+ recoveryMode=false;
+ document.getElementById("newPassword").value="";
+ document.getElementById("confirmPassword").value="";
+
+ showMessage("resetMessage","Пароль успішно змінено!");
+
+ setTimeout(()=>{
+  showLogin();
+  showMessage("loginMessage","Пароль змінено. Увійди з новим паролем.");
+ },1800);
+}
+
+// ПЕРЕВІРКА ПРАВ
+async function checkProfile(user){
+ hidePanels();
+
+ const {data,error}=await db
+  .from("profiles")
+  .select("role")
+  .eq("id",user.id)
+  .maybeSingle();
+
+ if(error){
+  showLogin();
+  showMessage("loginMessage","Помилка перевірки ролі: "+error.message);
+  return;
+ }
+
+ if(data&&data.role==="admin"){
+  document.getElementById("adminPanel").classList.remove("hidden");
+  document.getElementById("adminEmail").textContent=user.email||"";
+ }else{
+  document.getElementById("userPanel").classList.remove("hidden");
+ }
+}
+
+// ВИХІД
+async function logout(){
+ await db.auth.signOut();
+ recoveryMode=false;
+ showLogin();
+}
+
+// ОБРОБКА ПОСИЛАННЯ З ПОШТИ
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  showReset();
+  return;
+ }
+
+ if(event==="SIGNED_OUT"){
+  if(!recoveryMode)showLogin();
+  return;
+ }
+
+ if(event==="SIGNED_IN"&&session&&!recoveryMode){
+  openAccount();
+  checkProfile(session.user);
+ }
+});
+
+// ПЕРЕВІРКА СЕСІЇ ПРИ ЗАВАНТАЖЕННІ
+async function checkInitialSession(){
+ const hashParams=new URLSearchParams(window.location.hash.substring(1));
+ const isRecovery=hashParams.get("type")==="recovery";
+
+ const {data,error}=await db.auth.getSession();
+
+ if(isRecovery&&data.session){
+  showReset();
+  return;
+ }
+
+ if(data.session&&!error){
+  openAccount();
+  await checkProfile(data.session.user);
+ }
+}
+
+render();
+checkInitialSession();
+updateMailLimit();
+</script>
+
+</body>
+</html>
