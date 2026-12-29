@@ -1,1 +1,117 @@
-<h1>Phone Market</h1>
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phone Market</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10121a;color:white;font-family:Arial,sans-serif}
+header{padding:22px 16px;background:#191d2b}
+.logo{font-size:27px;font-weight:bold;color:#55aaff}
+header p{color:#aaa;margin-bottom:0}
+main{padding:18px}
+h2{margin-top:10px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#202536;color:white;font-size:16px;margin:12px 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:11px 15px;background:#2788ef;color:white;font-weight:bold;cursor:pointer}
+.filters button{background:#252c40}
+.filters button.active{background:#2788ef}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.product{background:#1b2030;border-radius:15px;padding:12px}
+.photo{height:115px;background:#252d40;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:55px}
+.product h3{font-size:15px;margin-bottom:7px}
+.price{font-size:18px;font-weight:bold;color:#55aaff}
+.product button{width:100%;margin-top:10px}
+.cart{background:#1b2030;border-radius:14px;padding:16px;margin-top:25px}
+.cart p{color:#bbb}
+footer{text-align:center;padding:25px;color:#777}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">📱 PHONE MARKET</div>
+<p>Твій магазин смартфонів</p>
+</header>
+<main>
+<h2>Знайди свій смартфон</h2>
+<input id="search" placeholder="🔍 Пошук телефону..." oninput="render()">
+
+<div class="filters">
+<button class="active" onclick="filter('Усі',this)">Усі</button>
+<button onclick="filter('Samsung',this)">Samsung</button>
+<button onclick="filter('Apple',this)">Apple</button>
+<button onclick="filter('Xiaomi',this)">Xiaomi</button>
+</div>
+
+<h2>🔥 Каталог телефонів</h2>
+<div class="grid" id="products"></div>
+
+<div class="cart">
+<h2>🛒 Кошик</h2>
+<div id="cartItems">Кошик порожній</div>
+<h3 id="total">Разом: 0 грн</h3>
+<button onclick="order()">Оформити замовлення</button>
+</div>
+</main>
+<footer>© 2026 Phone Market. Усі права захищені.</footer>
+
+<script>
+const phones=[
+{name:"Samsung Galaxy S22 Ultra",brand:"Samsung",price:14500,icon:"📱"},
+{name:"Samsung Galaxy S23",brand:"Samsung",price:17000,icon:"📱"},
+{name:"iPhone 13 Pro",brand:"Apple",price:18000,icon:"📱"},
+{name:"iPhone 14",brand:"Apple",price:19000,icon:"📱"},
+{name:"Xiaomi 13T",brand:"Xiaomi",price:12500,icon:"📱"},
+{name:"Redmi Note 13 Pro",brand:"Xiaomi",price:9000,icon:"📱"}
+];
+let category="Усі";
+let cart=[];
+
+function filter(name,btn){
+category=name;
+document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+render();
+}
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=phones.filter(p=>(category==="Усі"||p.brand===category)&&p.name.toLowerCase().includes(q));
+document.getElementById("products").innerHTML=list.map(p=>`
+<div class="product">
+<div class="photo">${p.icon}</div>
+<h3>${p.name}</h3>
+<div class="price">${p.price.toLocaleString("uk-UA")} грн</div>
+<button onclick="add('${p.name}')">У кошик</button>
+</div>`).join("")||"<p>Нічого не знайдено</p>";
+}
+
+function add(name){
+cart.push(phones.find(p=>p.name===name));
+updateCart();
+}
+
+function updateCart(){
+document.getElementById("cartItems").innerHTML=cart.length?
+cart.map((p,i)=>`<p>${p.name} — ${p.price} грн <button onclick="removeItem(${i})">✕</button></p>`).join(""):"Кошик порожній";
+document.getElementById("total").textContent="Разом: "+cart.reduce((s,p)=>s+p.price,0).toLocaleString("uk-UA")+" грн";
+}
+
+function removeItem(i){
+cart.splice(i,1);
+updateCart();
+}
+
+function order(){
+if(!cart.length){alert("Спочатку додай телефон у кошик!");return;}
+let message="Замовлення Phone Market:\n"+cart.map(p=>p.name+" — "+p.price+" грн").join("\n")+"\nРазом: "+cart.reduce((s,p)=>s+p.price,0)+" грн";
+if(navigator.share){navigator.share({title:"Phone Market",text:message}).catch(()=>{});}
+else{alert(message);}
+}
+
+render();
+</script>
+</body>
+</html>
