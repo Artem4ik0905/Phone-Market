@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090811">
+<title>PHONE MARKET — магазин техніки</title>
+<meta name="description" content="PHONE MARKET — смартфони, ноутбуки, планшети та аксесуари.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#090811;--panel:#131321;--panel2:#1b1a2b;--text:#f7f5ff;--muted:#aaa6bf;--accent:#955cff;--cyan:#4dd9ff;--line:#302744;--green:#36d399;--red:#ff5577;--shadow:0 22px 70px #0008}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#281344 0,transparent 35%),radial-gradient(ellipse at 90% 25%,#10263c 0,transparent 30%),var(--bg);color:var(--text);font:15px Inter,Arial,sans-serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:12px 16px;background:linear-gradient(110deg,#8748ef,#5c6cff);color:white;font-weight:750;transition:.2s;box-shadow:0 7px 22px #713be52a}button:hover{transform:translateY(-2px);filter:brightness(1.12)}button:disabled{opacity:.55;cursor:not-allowed;transform:none}button.secondary{background:#242238;box-shadow:none;border:1px solid #3a3452}button.danger{background:#9f2948;box-shadow:none}.wrap{max-width:1280px;margin:auto;padding:18px 24px}.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 24px;margin:0 -24px;background:#0c0a16d9;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff13}.logo{font-size:23px;font-weight:950;letter-spacing:1.4px;white-space:nowrap}.logo span{background:linear-gradient(90deg,#b98aff,#4dd9ff);background-clip:text;color:transparent}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.hero{position:relative;overflow:hidden;padding:52px 30px 44px;margin:24px 0;border:1px solid #ffffff18;border-radius:28px;background:linear-gradient(115deg,#21143bdf,#111b2cdd);box-shadow:var(--shadow)}.hero:after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;right:4%;top:-110px;background:#925bff55;filter:blur(65px)}.hero h1{position:relative;z-index:1;font-size:clamp(32px,6vw,58px);line-height:1.04;max-width:720px;margin:0 0 14px}.hero p{position:relative;z-index:1;color:#c1bdd2;font-size:17px;max-width:650px;line-height:1.6;margin:0}.hero .hero-tag{display:inline-block;color:#bfa4ff;font-weight:800;letter-spacing:2px;font-size:11px;margin-bottom:15px}.catalog-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.catalog-head h2{margin:10px 0;font-size:27px}.search{min-width:min(100%,310px);background:#171526;border:1px solid var(--line);border-radius:14px;padding:13px 15px;color:white;outline:none}.search:focus,.field input:focus,.field textarea:focus,.field select:focus{border-color:#9865ff;box-shadow:0 0 0 3px #955cff22}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}.filters button{background:#1b1a2b;border:1px solid #302744;box-shadow:none}.filters button.active{background:linear-gradient(110deg,#8748ef,#5c6cff);border-color:transparent}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:17px}.card{background:linear-gradient(150deg,#171627,#11121e);border:1px solid #ffffff13;border-radius:20px;overflow:hidden;transition:.25s;box-shadow:0 8px 30px #0002}.card:hover{transform:translateY(-5px);border-color:#9261e977;box-shadow:0 18px 45px #0005}.photo{height:205px;background:radial-gradient(circle,#292343,#151523);display:flex;align-items:center;justify-content:center;color:#88839f;overflow:hidden;position:relative}.photo img{width:100%;height:100%;object-fit:contain;padding:9px}.badges{position:absolute;top:11px;left:11px;display:flex;gap:6px;flex-wrap:wrap}.badge{font-size:11px;font-weight:850;padding:6px 9px;border-radius:8px;background:#28223d;color:#d7c4ff;border:1px solid #ffffff16}.badge.new{background:#123a34;color:#7af0c3}.badge.used{background:#403019;color:#ffd38a}.badge.out{background:#4a1d2a;color:#ff9aae}.info{padding:15px}.info h3{margin:0 0 7px;font-size:16px;line-height:1.35}.muted{color:var(--muted)}.price{font-size:22px;font-weight:950;margin:12px 0}.old-price{text-decoration:line-through;color:#827c96;font-size:14px;margin-left:7px;font-weight:500}.card-actions{display:flex;gap:8px}.card-actions button:first-child{flex:1}.empty{padding:34px;text-align:center;color:var(--muted);background:#141321;border:1px solid var(--line);border-radius:18px;grid-column:1/-1}.modal{position:fixed;inset:0;background:#03020bd9;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}.modal.show{display:flex}.dialog{background:linear-gradient(145deg,#191729,#10111d);border:1px solid #ffffff20;border-radius:23px;width:min(760px,100%);max-height:94vh;overflow:auto;padding:22px;box-shadow:var(--shadow)}.dialog.wide{width:min(1050px,100%)}.close{float:right;background:#29263b;padding:8px 12px;box-shadow:none}.field{display:grid;gap:7px;margin:12px 0}.field label{font-size:13px;color:#c7c1d8;font-weight:700}.field input,.field textarea,.field select{width:100%;background:#0d0c18;color:white;border:1px solid #37314b;border-radius:11px;padding:12px;outline:none}.field textarea{min-height:90px;resize:vertical}.field small{color:var(--muted)}.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:0}.product-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:25px}.bigphoto{height:390px;background:radial-gradient(circle,#292343,#11111c);border-radius:17px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted)}.bigphoto img{width:100%;height:100%;object-fit:contain}.thumbs{display:flex;gap:8px;margin-top:9px;overflow:auto}.thumbs img{width:68px;height:60px;object-fit:contain;background:#242139;border-radius:9px;cursor:pointer;border:2px solid transparent}.thumbs img.sel{border-color:var(--accent)}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.admin-list{display:grid;gap:10px}.admin-item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#10101c;border:1px solid #ffffff10;padding:13px;border-radius:13px}.admin-item small{color:var(--muted);line-height:1.5}.status{color:#86efac}.hidden-admin{position:fixed;right:0;top:48%;width:13px;height:58px;background:#ffffff08;border:1px solid #ffffff0c;border-right:0;border-radius:10px 0 0 10px;z-index:7}.note{font-size:12px;color:var(--muted);line-height:1.55}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#242139;border:1px solid #ffffff22;padding:13px 18px;border-radius:13px;display:none;z-index:40;box-shadow:var(--shadow);max-width:calc(100% - 24px)}.toast.show{display:block}.section-line{border:0;border-top:1px solid var(--line);margin:23px 0}.admin-item .actions{justify-content:flex-end}.stock{font-size:12px;color:#7ee6b7}.footer{margin:45px 0 15px;padding:22px 0;border-top:1px solid #ffffff14;color:#77738d;font-size:12px;text-align:center}
+@media(max-width:700px){.wrap{padding:12px 14px}.top{margin:0 -14px;padding:13px 14px;align-items:flex-start;flex-direction:column}.hero{padding:35px 20px;margin:16px 0}.product-layout{grid-template-columns:1fr}.bigphoto{height:275px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:155px}.info{padding:11px}.info h3{font-size:14px}.price{font-size:18px}.card-actions{flex-wrap:wrap}.card-actions button{padding:10px}.admin-item{align-items:flex-start;flex-direction:column}.admin-item .actions{justify-content:flex-start}.search{width:100%}}
+
+/* PREMIUM BACKGROUND + RICH POPUP WINDOWS */
+body{position:relative;isolation:isolate;background:#080711;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:-18%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 13% 18%,rgba(119,42,211,.38),transparent 31%),radial-gradient(ellipse at 83% 16%,rgba(0,160,220,.23),transparent 30%),radial-gradient(ellipse at 72% 82%,rgba(111,42,195,.25),transparent 32%),radial-gradient(ellipse at 18% 88%,rgba(21,75,128,.2),transparent 28%);filter:blur(16px);animation:ambientDrift 18s ease-in-out infinite alternate}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(166,135,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(166,135,255,.08) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+@keyframes ambientDrift{from{transform:translate3d(-2%,0,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
+.top{background:rgba(10,8,20,.76);border-bottom:1px solid rgba(176,132,255,.22);box-shadow:0 10px 35px #0003}
+.logo{text-shadow:0 0 24px #a56aff55}
+.hero{background:linear-gradient(115deg,rgba(43,20,75,.88),rgba(12,28,49,.82));border-color:rgba(177,133,255,.3);box-shadow:0 25px 85px #0007,inset 0 1px #ffffff12}
+.hero:before{content:"";position:absolute;width:380px;height:380px;right:-90px;bottom:-220px;border-radius:50%;border:1px solid #8d5bff44;box-shadow:0 0 0 35px #8d5bff0c,0 0 0 70px #4dd9ff08,0 0 90px #8d5bff33}
+.hero:after{right:8%;top:-90px;background:linear-gradient(135deg,#a855f7aa,#22d3ee66);filter:blur(80px)}
+.card{background:linear-gradient(150deg,rgba(29,25,49,.94),rgba(12,17,30,.96));border-color:rgba(171,139,255,.16);box-shadow:0 14px 38px #0004,inset 0 1px #ffffff0a}
+.card:hover{border-color:#a77affaa;box-shadow:0 22px 60px #5d2ab533,0 0 24px #8b5cf622}
+.photo{background:radial-gradient(ellipse at 50% 45%,#3c2a63,#171629 65%,#10101b)}
+.modal{background:rgba(3,2,12,.78);backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);padding:clamp(10px,3vw,28px)}
+.modal.show{animation:backdropIn .22s ease-out}
+.dialog{position:relative;background:linear-gradient(145deg,rgba(35,27,58,.98),rgba(12,16,29,.985) 72%);border:1px solid rgba(183,145,255,.34);box-shadow:0 35px 100px #000b,0 0 55px #7845d52b,inset 0 1px #ffffff16;animation:popupIn .28s cubic-bezier(.2,.8,.2,1);padding:clamp(18px,3vw,30px)}
+.dialog:before{content:"";position:absolute;inset:0 18% auto;height:1px;background:linear-gradient(90deg,transparent,#b98affaa,#4dd9ffaa,transparent);pointer-events:none}
+.dialog h2{letter-spacing:-.5px}
+.close{border:1px solid #ffffff18;background:rgba(255,255,255,.08);color:#e9ddff}
+.close:hover{background:#7d48cf}
+.field input,.field textarea,.field select{background:rgba(7,8,19,.75);border-color:#4b3b6a}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#a879ff;box-shadow:0 0 0 3px #955cff2b,0 0 22px #955cff22}
+.bigphoto{background:radial-gradient(ellipse at center,#403064,#151526 72%);border:1px solid #ffffff14}
+.thumbs img{border:1px solid #ffffff12}
+.thumbs img.sel{border:2px solid #a879ff;box-shadow:0 0 16px #955cff66}
+.toast{background:linear-gradient(120deg,#292044,#12263a);border-color:#a879ff66;box-shadow:0 18px 55px #0009,0 0 25px #8b5cf633}
+.filters button{transition:.2s}
+.filters button.active{box-shadow:0 0 22px #8954ef55}
+button{box-shadow:0 8px 25px #713be533}
+@keyframes popupIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes backdropIn{from{opacity:0}to{opacity:1}}
+@media(max-width:700px){.dialog.wide{width:100%;max-height:96vh;border-radius:20px}.modal{align-items:center}.hero:before{right:-180px}.top{background:rgba(10,8,20,.9)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+/* TOXIC LIME THEME — premium dark background + acidic green accents */
+:root{
+  --bg:#070b08;--panel:#101811;--panel2:#172219;--text:#f4fff2;
+  --muted:#a4b39f;--accent:#b6ff00;--cyan:#65ff9a;--line:#34452b;
+  --green:#b6ff00;--red:#ff5577;--shadow:0 22px 70px #000b;
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(128,190,0,.19),transparent 38%),
+    radial-gradient(ellipse at 88% 22%,rgba(30,255,115,.11),transparent 32%),
+    #070b08;
+}
+body:before{
+  background:
+    radial-gradient(ellipse at 13% 18%,rgba(177,255,0,.32),transparent 31%),
+    radial-gradient(ellipse at 83% 16%,rgba(32,255,125,.19),transparent 30%),
+    radial-gradient(ellipse at 72% 82%,rgba(117,190,0,.22),transparent 32%),
+    radial-gradient(ellipse at 18% 88%,rgba(25,112,57,.18),transparent 28%);
+}
+body:after{
+  background-image:
+    linear-gradient(rgba(182,255,0,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(182,255,0,.055) 1px,transparent 1px);
+}
+button{
+  background:linear-gradient(110deg,#c8ff00,#54e879);
+  color:#091006;box-shadow:0 8px 25px #a8ff002b;
+}
+button.secondary{background:#1b281b;color:#eaffdf;border-color:#405437}
+button.danger{background:#9f2948;color:white}
+.top{background:rgba(7,13,8,.82);border-bottom:1px solid rgba(182,255,0,.2)}
+.logo{text-shadow:0 0 24px #b6ff0055}
+.logo span{background:linear-gradient(90deg,#d5ff36,#62ff9a);background-clip:text;color:transparent}
+.hero{
+  background:linear-gradient(115deg,rgba(25,42,12,.91),rgba(8,30,20,.88));
+  border-color:rgba(182,255,0,.25);
+}
+.hero:after{background:linear-gradient(135deg,#b6ff00aa,#38ff9a66)}
+.hero:before{border-color:#b6ff0044;box-shadow:0 0 0 35px #b6ff000c,0 0 0 70px #4dff8a08,0 0 90px #b6ff0033}
+.hero .hero-tag{color:#d5ff55}
+.card{background:linear-gradient(150deg,rgba(23,34,20,.96),rgba(10,19,13,.97));border-color:rgba(182,255,0,.13)}
+.card:hover{border-color:#b6ff00aa;box-shadow:0 22px 60px #70a90022,0 0 24px #b6ff001c}
+.photo{background:radial-gradient(ellipse at 50% 45%,#283b1c,#121b13 65%,#0b100c)}
+.badge{background:#26351c;color:#dfff9a}
+.badge.new{background:#183c28;color:#8dffb2}
+.badge.used{background:#3a3519;color:#efff8a}
+.filters button.active{background:linear-gradient(110deg,#c8ff00,#54e879);color:#091006}
+.search:focus,.field input:focus,.field textarea:focus,.field select:focus{border-color:#b6ff00;box-shadow:0 0 0 3px #b6ff0022}
+.modal{background:#020803e8}
+.dialog{
+  background:linear-gradient(145deg,rgba(24,37,19,.99),rgba(8,18,12,.99) 72%);
+  border-color:rgba(182,255,0,.3);
+  box-shadow:0 35px 100px #000d,0 0 55px #91d90024,inset 0 1px #ffffff16;
+}
+.dialog:before{background:linear-gradient(90deg,transparent,#c8ff00aa,#62ff9aaa,transparent)}
+.close{background:rgba(255,255,255,.08);color:#edffe4}
+.close:hover{background:#719d00}
+.field label{color:#d3e7c8}
+.field input,.field textarea,.field select{border-color:#405238}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#b6ff00;box-shadow:0 0 0 3px #b6ff002b,0 0 22px #b6ff0022}
+.bigphoto{background:radial-gradient(ellipse at center,#2b3d20,#101a12 72%)}
+.thumbs img.sel{border-color:#b6ff00;box-shadow:0 0 16px #b6ff0066}
+.toast{background:linear-gradient(120deg,#26351b,#10291c);border-color:#b6ff0066;box-shadow:0 18px 55px #0009,0 0 25px #9bdf0033}
+.stock{color:#aaff76}
+.status{color:#b6ff00}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo">PHONE <span>MARKET</span></div><div class="actions"><button class="secondary" onclick="openCart()">🛒 Кошик <span id="cartCount">0</span></button><button onclick="openLogin()">Кабінет</button></div></header>
+<section class="hero"><div class="hero-tag">✦ PHONE MARKET • ТЕХНІКА ДЛЯ ТВОГО РИТМУ</div><h1>Технології, які хочеться мати.</h1><p>Смартфони, ноутбуки, планшети та аксесуари. Обирай свою техніку, переглядай деталі й оформлюй замовлення онлайн.</p></section>
+<div class="catalog-head"><h2>Каталог товарів</h2><input class="search" id="searchInput" placeholder="🔎 Пошук товарів..." oninput="renderProducts()"><select class="search" id="sortSelect" aria-label="Сортування" onchange="renderProducts()"><option value="new">Спочатку нові</option><option value="cheap">Спочатку дешевші</option><option value="expensive">Спочатку дорожчі</option></select></div>
+<div class="filters" id="filters"><button class="active" data-cat="Усі">Усі товари</button><button data-cat="Смартфони">Смартфони</button><button data-cat="Ноутбуки">Ноутбуки</button><button data-cat="Планшети">Планшети</button><button data-cat="Аксесуари">Аксесуари</button></div>
+<div id="catalog" class="grid"><div class="empty">Завантажуємо каталог…</div></div>
+<div class="footer">© <span id="year"></span> PHONE MARKET. Усі права захищено.</div>
+</div>
+<div class="hidden-admin" onclick="openLogin()" title="Вхід адміністратора"></div>
+<div class="modal" id="productModal"><div class="dialog wide"><button class="close" onclick="closeModal('productModal')">✕</button><div id="productDetail"></div></div></div>
+<div class="modal" id="cartModal"><div class="dialog"><button class="close" onclick="closeModal('cartModal')">✕</button><h2>Ваш кошик</h2><div id="cartBody"></div><div id="checkoutForm"></div></div></div>
+<div class="modal" id="loginModal"><div class="dialog"><button class="close" onclick="closeModal('loginModal')">✕</button><h2>Вхід до кабінету</h2><div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="username"></div><div class="field"><label>Пароль</label><input id="loginPassword" type="password" autocomplete="current-password"></div><button onclick="login()">Увійти</button><p class="note">Адмін-панель доступна лише акаунту, для якого в таблиці profiles встановлено role = admin.</p><div id="loginMsg" class="note"></div></div></div>
+<div class="modal" id="adminModal"><div class="dialog wide"><button class="close" onclick="closeModal('adminModal')">✕</button><h2>Панель адміністратора</h2><div class="admin-tabs"><button onclick="adminProducts()">Товари</button><button onclick="adminOrders()">Замовлення</button><button class="secondary" onclick="logout()">Вийти</button></div><div id="adminBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const SUPABASE_URL="https://isbtrfifvmgvrtzqamce.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_Hjt7rfo6OTlk_ug-CwVNRw_7aA7KNct";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let products=[],cart=[],activeCategory="Усі",currentUser=null;
+try{const saved=JSON.parse(localStorage.getItem("phoneMarketCart")||"[]");cart=Array.isArray(saved)?saved.filter(x=>x&&x.id&&x.name&&Number(x.price)>0&&Number(x.qty)>0):[]}catch{cart=[]}
+function persistCart(){try{localStorage.setItem("phoneMarketCart",JSON.stringify(cart))}catch(e){}}
+const $=id=>document.getElementById(id);
+function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$("toast").classList.remove("show"),3200)}
+function show(id){$(id).classList.add("show")}function closeModal(id){$(id).classList.remove("show")}
+function money(n){return Number(n||0).toLocaleString("uk-UA")+" грн"}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function imageOf(p){let a=Array.isArray(p.images)?p.images:[];return a[0]||p.image||""}
+function conditionOf(p){return p.condition||p.product_condition||"Новий"}
+function isAvailable(p){return p.in_stock!==false&&p.stock!==0}
+async function loadProducts(){
+ $("catalog").innerHTML='<div class="empty">Завантажуємо каталог…</div>';
+ const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+ if(error){$("catalog").innerHTML='<div class="empty">Не вдалося завантажити товари: '+safe(error.message)+'</div>';return}
+ products=data||[];renderProducts();
+}
+function renderProducts(){
+ const query=($("searchInput")?.value||"").trim().toLowerCase();
+ let list=products.filter(p=>(activeCategory==="Усі"||p.category===activeCategory)&&(!query||[p.name,p.category,p.description].join(" ").toLowerCase().includes(query)));
+ const sort=$("sortSelect")?.value||"new";
+ if(sort==="cheap")list.sort((a,b)=>Number(a.price)-Number(b.price));
+ if(sort==="expensive")list.sort((a,b)=>Number(b.price)-Number(a.price));
+ if(sort==="new")list.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+ $("catalog").innerHTML=list.length?list.map(p=>{let cond=conditionOf(p),available=isAvailable(p),old=Number(p.old_price||0);return `<article class="card"><div class="photo">${imageOf(p)?`<img loading="lazy" src="${safe(imageOf(p))}" alt="${safe(p.name)}">`:"Фото товару"}<div class="badges"><span class="badge ${cond==="Б/У"?"used":"new"}">${safe(cond)}</span>${!available?'<span class="badge out">Немає в наявності</span>':""}</div></div><div class="info"><h3>${safe(p.name)}</h3><div class="muted">${safe(p.category||"")}</div><div class="price">${money(p.price)} ${old>Number(p.price)?`<span class="old-price">${money(old)}</span>`:""}</div><div class="card-actions"><button onclick="openProduct('${safe(p.id)}')">Детальніше</button><button class="secondary" ${available?"":"disabled"} onclick="addCart('${safe(p.id)}')">＋</button></div></div></article>`}).join(""):'<div class="empty">Нічого не знайдено. Спробуй змінити пошук або категорію.</div>';
+}
+$("filters").addEventListener("click",e=>{let b=e.target.closest("button[data-cat]");if(!b)return;activeCategory=b.dataset.cat;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
+function openProduct(id){
+ let p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ let imgs=Array.isArray(p.images)?p.images:[];if(!imgs.length&&p.image)imgs=[p.image];let first=imgs[0]||"";
+ let specs=p.specs&&typeof p.specs==="object"?Object.entries(p.specs).map(([k,v])=>`<p><b>${safe(k)}:</b> ${safe(v)}</p>`).join(""):"";
+ let available=isAvailable(p),cond=conditionOf(p),old=Number(p.old_price||0);
+ $("productDetail").innerHTML=`<div class="product-layout"><div><div class="bigphoto" id="bigPhoto">${first?`<img src="${safe(first)}" alt="${safe(p.name)}">`:"Фото відсутнє"}</div><div class="thumbs">${imgs.map((u,i)=>`<img class="${i===0?"sel":""}" src="${safe(u)}" onclick="pickPhoto('${safe(u)}',this)">`).join("")}</div></div><div><div class="badges" style="position:static;margin-bottom:12px"><span class="badge ${cond==="Б/У"?"used":"new"}">${safe(cond)}</span>${!available?'<span class="badge out">Немає в наявності</span>':""}</div><h2>${safe(p.name)}</h2><div class="price">${money(p.price)} ${old>Number(p.price)?`<span class="old-price">${money(old)}</span>`:""}</div><p style="line-height:1.65;color:#c4bfd2">${safe(p.description||"Опис товару не додано.")}</p>${specs?`<h3>Характеристики</h3>${specs}`:""}<button ${available?"":"disabled"} onclick="addCart('${safe(p.id)}');closeModal('productModal')">${available?"Додати до кошика":"Немає в наявності"}</button></div></div>`;
+ show("productModal");
+}
+function pickPhoto(url,el){$("bigPhoto").innerHTML=`<img src="${safe(url)}">`;document.querySelectorAll(".thumbs img").forEach(x=>x.classList.remove("sel"));el.classList.add("sel")}
+function addCart(id){let p=products.find(x=>String(x.id)===String(id));if(!p||!isAvailable(p)){toast("Цього товару зараз немає в наявності");return}let c=cart.find(x=>String(x.id)===String(id));if(c)c.qty++;else cart.push({id:p.id,name:p.name,price:Number(p.price),qty:1});updateCartCount();persistCart();toast("Додано до кошика")}
+function updateCartCount(){$("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0)}
+function openCart(){renderCart();show("cartModal")}
+function renderCart(){
+ let total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ $("cartBody").innerHTML=cart.length?cart.map((x,i)=>`<div class="admin-item"><div><b>${safe(x.name)}</b><br><small>${money(x.price)} × ${x.qty}</small></div><div class="actions"><button class="secondary" onclick="changeQty(${i},-1)">−</button><button class="secondary" onclick="changeQty(${i},1)">＋</button><button class="danger" onclick="removeCart(${i})">Видалити</button></div></div>`).join("")+`<h3>Разом: ${money(total)}</h3>`:'<p class="muted">Кошик порожній.</p>';
+ $("checkoutForm").innerHTML=cart.length?`<h3>Оформлення замовлення</h3><div class="field"><label>Ім’я та прізвище</label><input id="buyerName" autocomplete="name" placeholder="Ваше ім’я та прізвище"></div><div class="field"><label>Телефон</label><input id="buyerPhone" type="tel" autocomplete="tel" placeholder="+380..."></div><div class="row"><div class="field"><label>Місто</label><input id="buyerCity" placeholder="Місто"></div><div class="field"><label>Нова пошта — відділення / поштомат</label><input id="buyerNP" placeholder="№ відділення або поштомата"></div></div><div class="field"><label>Коментар до замовлення</label><textarea id="buyerNote" placeholder="Необов’язково"></textarea></div><button id="orderBtn" onclick="submitOrder()">Підтвердити замовлення</button>`:"";
+}
+function changeQty(i,n){cart[i].qty+=n;if(cart[i].qty<=0)cart.splice(i,1);updateCartCount();persistCart();renderCart()}
+function removeCart(i){cart.splice(i,1);updateCartCount();persistCart();renderCart()}
+async function submitOrder(){
+ let name=$("buyerName").value.trim(),phone=$("buyerPhone").value.trim(),city=$("buyerCity").value.trim(),np=$("buyerNP").value.trim();
+ if(!name||!phone||!city||!np){toast("Заповніть ім’я, телефон, місто та відділення Нової пошти");return}
+ const digits=phone.replace(/\D/g,"");if(digits.length<10||digits.length>15){toast("Перевірте номер телефону");return}
+ let items=cart.map(x=>({id:x.id,name:x.name,price:x.price,qty:x.qty})),total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ let payload={name,phone,city,nova_poshta:np,item:items.map(x=>x.name+" × "+x.qty).join(", "),items,total,status:"Нове",note:$("buyerNote").value.trim()};
+ $("orderBtn").disabled=true;$("orderBtn").textContent="Надсилаємо…";
+ try{
+  const {error}=await db.from("orders").insert(payload);
+  if(error)throw error;
+  cart=[];persistCart();updateCartCount();renderCart();toast("Замовлення успішно оформлено!");closeModal("cartModal");
+ }catch(e){toast("Не вдалося оформити замовлення: "+(e.message||"перевірте інтернет-з’єднання"))}
+ finally{if($("orderBtn")){$("orderBtn").disabled=false;$("orderBtn").textContent="Підтвердити замовлення"}}
+}
+function openLogin(){show("loginModal")}
+async function login(){
+ $("loginMsg").textContent="Перевіряємо…";
+ let {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+ if(error){$("loginMsg").textContent="Помилка входу: "+error.message;return}
+ currentUser=data.user;let r=await db.from("profiles").select("role").eq("id",currentUser.id).single();
+ if(r.error||r.data?.role!=="admin"){$("loginMsg").textContent="У цього акаунта немає ролі адміністратора.";await db.auth.signOut();currentUser=null;return}
+ closeModal("loginModal");show("adminModal");adminProducts();
+}
+async function logout(){await db.auth.signOut();currentUser=null;closeModal("adminModal");toast("Ви вийшли з кабінету")}
+function adminProducts(){
+ $("adminBody").innerHTML=`<h3>Додати / редагувати товар</h3><input type="hidden" id="prodId">
+ <div class="field"><label>Назва товару</label><input id="prodName" placeholder="Наприклад, Samsung Galaxy S24 Ultra"></div>
+ <div class="row"><div class="field"><label>Ціна, грн</label><input id="prodPrice" type="number" min="0" step="1"></div><div class="field"><label>Стара ціна (для знижки), грн</label><input id="prodOldPrice" type="number" min="0" step="1" placeholder="Необов’язково"></div></div>
+ <div class="row"><div class="field"><label>Категорія</label><select id="prodCat"><option>Смартфони</option><option>Ноутбуки</option><option>Планшети</option><option>Аксесуари</option></select></div><div class="field"><label>Стан товару</label><select id="prodCondition"><option value="Новий">Новий</option><option value="Б/У">Б/У</option></select></div><div class="field"><label>Наявність</label><select id="prodStock"><option value="true">Є в наявності</option><option value="false">Немає в наявності</option></select></div></div>
+ <div class="field"><label>Опис товару</label><textarea id="prodDesc" placeholder="Детально опишіть товар, стан, комплектацію та особливості..."></textarea></div>
+ <div class="field"><label>Характеристики (кожен рядок: назва: значення)</label><textarea id="prodSpecs" placeholder="Пам’ять: 256 ГБ&#10;Екран: 6.7 дюйма&#10;Колір: чорний"></textarea></div>
+ <div class="field"><label>Фотографії товару (можна вибрати декілька)</label><input id="prodFiles" type="file" accept="image/*" multiple><small>Фотографії завантажуються у Storage bucket product-images. Під час редагування нові фото додаються до наявних.</small></div>
+ <div class="actions"><button id="saveProductBtn" onclick="saveProduct()">Зберегти товар</button><button class="secondary" onclick="clearProductForm()">Очистити форму</button></div>
+ <p class="note">Якщо збереження не проходить, сайт покаже точну помилку Supabase — найчастіше це відсутня колонка або заборона RLS.</p>
+ <hr class="section-line"><h3>Товари магазину</h3><div id="adminProductsList" class="admin-list">Завантаження…</div>`;
+ renderAdminProducts();
+}
+function clearProductForm(){["prodId","prodName","prodPrice","prodOldPrice","prodDesc","prodSpecs"].forEach(id=>$(id).value="");$("prodCat").value="Смартфони";$("prodCondition").value="Новий";$("prodStock").value="true";$("prodFiles").value=""}
+function editProduct(id){
+ let p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ $("prodId").value=p.id;$("prodName").value=p.name||"";$("prodPrice").value=p.price||"";$("prodOldPrice").value=p.old_price||"";$("prodCat").value=p.category||"Смартфони";$("prodCondition").value=conditionOf(p);$("prodStock").value=String(isAvailable(p));$("prodDesc").value=p.description||"";$("prodSpecs").value=p.specs?Object.entries(p.specs).map(([k,v])=>k+": "+v).join("\n"):"";$("prodFiles").value="";
+ $("prodName").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function saveProduct(){
+ let name=$("prodName").value.trim(),price=Number($("prodPrice").value);
+ if(!name||!Number.isFinite(price)||price<=0){toast("Вкажіть назву та коректну ціну");return}
+ let btn=$("saveProductBtn");btn.disabled=true;btn.textContent="Зберігаємо…";
+ try{
+  let urls=[],old=products.find(x=>String(x.id)===$("prodId").value);
+  if(old)urls=Array.isArray(old.images)?[...old.images]:(old.image?[old.image]:[]);
+  let files=[...$("prodFiles").files];
+  if(files.some(f=>!f.type.startsWith("image/")))throw new Error("Оберіть лише файли зображень");
+  if(files.some(f=>f.size>8*1024*1024))throw new Error("Розмір кожного фото має бути не більше 8 МБ");
+  for(let f of files){
+   let path=Date.now()+"-"+Math.random().toString(36).slice(2)+"-"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   let up=await db.storage.from("product-images").upload(path,f,{upsert:false});
+   if(up.error)throw new Error("Помилка завантаження фото: "+up.error.message);
+   urls.push(db.storage.from("product-images").getPublicUrl(path).data.publicUrl);
+  }
+  let specs={};$("prodSpecs").value.split("\n").forEach(line=>{let i=line.indexOf(":");if(i>0)specs[line.slice(0,i).trim()]=line.slice(i+1).trim()});
+  let oldPrice=Number($("prodOldPrice").value)||null;
+  let payload={name,price,old_price:oldPrice,category:$("prodCat").value,condition:$("prodCondition").value,in_stock:$("prodStock").value==="true",description:$("prodDesc").value.trim(),images:urls,image:urls[0]||"",specs};
+  let id=$("prodId").value;
+  let q=id?db.from("products").update(payload).eq("id",id):db.from("products").insert(payload);
+  let {error}=await q;if(error)throw new Error("Помилка збереження товару: "+error.message);
+  toast("Товар успішно збережено та опубліковано");clearProductForm();await loadProducts();renderAdminProducts();
+ }catch(e){toast(e.message||"Невідома помилка")}
+ finally{btn.disabled=false;btn.textContent="Зберегти товар"}
+}
+function renderAdminProducts(){
+ let el=$("adminProductsList");if(!el)return;
+ el.innerHTML=products.map(p=>`<div class="admin-item"><div><b>${safe(p.name)}</b><br><small>${money(p.price)} · ${safe(p.category)} · ${safe(conditionOf(p))} · ${isAvailable(p)?"У наявності":"Немає"}</small></div><div class="actions"><button class="secondary" onclick="editProduct('${safe(p.id)}')">Змінити</button><button class="danger" onclick="deleteProduct('${safe(p.id)}')">Видалити</button></div></div>`).join("")||'<p class="muted">Товарів ще немає.</p>';
+}
+async function deleteProduct(id){if(!confirm("Видалити цей товар?"))return;let {error}=await db.from("products").delete().eq("id",id);if(error){toast("Не вдалося видалити: "+error.message);return}await loadProducts();renderAdminProducts();toast("Товар видалено")}
+async function adminOrders(){
+ $("adminBody").innerHTML='<h3>Замовлення</h3><div id="ordersList">Завантаження…</div>';
+ let {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
+ if(error){$("ordersList").textContent="Помилка завантаження: "+error.message;return}
+ $("ordersList").innerHTML=(data||[]).map(o=>`<div class="admin-item"><div><b>${safe(o.name)}</b> · ${safe(o.phone)}<br><small>${safe(o.item||"")} · ${money(o.total)}<br>${safe(o.city||"")} · Нова пошта: ${safe(o.nova_poshta||"")}<br>${safe(o.note||"")}</small><p class="status">Статус: ${safe(o.status||"Нове")}</p></div><div><select id="st-${safe(o.id)}"><option ${o.status==="Нове"?"selected":""}>Нове</option><option ${o.status==="Підтверджено"?"selected":""}>Підтверджено</option><option ${o.status==="Відправлено"?"selected":""}>Відправлено</option><option ${o.status==="Виконано"?"selected":""}>Виконано</option><option ${o.status==="Скасовано"?"selected":""}>Скасовано</option></select><button style="margin-top:7px" onclick="setStatus('${safe(o.id)}')">Зберегти статус</button></div></div>`).join("")||'<p class="muted">Замовлень поки немає.</p>';
+}
+async function setStatus(id){let status=$("st-"+id).value;let {error}=await db.from("orders").update({status}).eq("id",id);toast(error?"Помилка: "+error.message:"Статус оновлено")}
+db.auth.getSession().then(({data})=>{if(data.session)currentUser=data.session.user});
+$("year").textContent=new Date().getFullYear();
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("show")}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.show").forEach(m=>m.classList.remove("show"))});
+updateCartCount();
+loadProducts();
+</script>
+</body>
+</html>
