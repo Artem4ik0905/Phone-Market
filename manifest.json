@@ -1,0 +1,13 @@
+
+{
+  "name": "PHONE MARKET",
+  "short_name": "PHONE MARKET",
+  "description": "Магазин техніки",
+  "lang": "uk",
+  "start_url": "/Phone-Market/",
+  "scope": "/Phone-Market/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b08",
+  "theme_color": "#b6ff00"
+}
